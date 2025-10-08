@@ -1,2 +1,2 @@
 #!/bin/bash
-find . \( -name 'a*' -o -name '*z' -o -name 'z*a' \)
+find . -path './.git' -prune -o \( -name 'a*' -o -name '*z' -o -name 'z*a!' \) -print
