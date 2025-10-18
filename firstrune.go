@@ -1,17 +1,7 @@
-package main
-
-import "github.com/01-edu/z01"
+package piscine
 
 func FirstRune(s string) rune {
-	sliceS := []rune(s)
-	return sliceS[0]
-}
+	runes := []rune(s)
 
-func main() {
-	z01.PrintRune(FirstRune("Hello!"))
-	z01.PrintRune(FirstRune("Ŝalut!"))
-	z01.PrintRune(FirstRune("Ola!"))
-	z01.PrintRune('\n')
+	return runes[0]
 }
-
-// quest 5
