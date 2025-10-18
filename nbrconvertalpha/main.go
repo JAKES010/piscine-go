@@ -32,10 +32,15 @@ func atoi(s string) int {
 
 func main() {
 	args := os.Args[1:]
+
+	if len(args) == 0 {
+		return
+	}
+
 	isUpper := false
 	startIdx := 0
 
-	if len(args) > 0 && args[0] == "--upper" {
+	if args[0] == "--upper" {
 		isUpper = true
 		startIdx = 1
 	}
