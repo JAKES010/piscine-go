@@ -1,83 +1,117 @@
 package main
 
 import (
-	"fmt"
 	"os"
-	"sort"
-	"strings"
+
+	"github.com/01-edu/z01"
 )
-
-// printHelp prints the required help message format.
-func printHelp() {
-	fmt.Println("--insert")
-	fmt.Println("  -i")
-	fmt.Println("\t This flag inserts the string into the string passed as argument.")
-	fmt.Println("--order")
-	fmt.Println("  -o")
-	fmt.Println("\t This flag will behave like a boolean, if it is called it will order the argument.")
-}
-
-// sortString sorts a string alphabetically (ASCII order)
-func sortString(s string) string {
-	r := []rune(s)
-	sort.Slice(r, func(i, j int) bool {
-		return r[i] < r[j]
-	})
-	return string(r)
-}
 
 func main() {
 	args := os.Args[1:]
 
-	if len(args) == 0 {
+	if len(args) == 0 || args[0] == "--help" || args[0] == "-h" {
 		printHelp()
 		return
 	}
 
-	insertValue := ""
-	isOrdered := false
-	mainString := ""
-	foundHelp := false
+	var insertStr string
+	var order bool
+	var mainStr string
 
-	// Step 1: Parse arguments and flags
-	for _, arg := range args {
-		if arg == "--help" || arg == "-h" {
-			foundHelp = true
-			break
-		}
+	// Parse flags
+	for i := 0; i < len(args); i++ {
+		arg := args[i]
 
-		if strings.HasPrefix(arg, "--insert=") {
-			insertValue = strings.TrimPrefix(arg, "--insert=")
-		} else if strings.HasPrefix(arg, "-i=") {
-			insertValue = strings.TrimPrefix(arg, "-i=")
+		if hasPrefix(arg, "--insert=") || hasPrefix(arg, "-i=") {
+			// Handle --insert=value or -i=value
+			insertStr = extractValue(arg)
+		} else if arg == "--insert" || arg == "-i" {
+			// Handle --insert value or -i value
+			if i+1 < len(args) {
+				insertStr = args[i+1]
+				i++ // Skip next argument since we used it
+			}
 		} else if arg == "--order" || arg == "-o" {
-			isOrdered = true
+			order = true
 		} else {
-			// Assume the last non-flag argument is the main string
-			mainString = arg
+			// This should be the main string (not a flag)
+			if mainStr == "" {
+				mainStr = arg
+			}
 		}
 	}
 
-	if foundHelp {
-		printHelp()
-		return
+	// If no main string found, use empty string
+	if mainStr == "" {
+		mainStr = ""
 	}
 
-	// If no main string was found, but flags were, we still only print the help if there are no arguments
-	// The problem examples imply that if a flag is present but no string is targeted, we don't crash,
-	// but the rules state to print help if no arguments exist. Given the examples:
-	// $ go run . --insert=4321 asdad -> asdad4321 (mainString="asdad")
-	// $ go run . asdad -> asdad (mainString="asdad")
-	// The core logic is to modify the `mainString`. If `mainString` is empty, nothing happens unless help was requested.
-	// Since we already handled `len(args) == 0` and `--help`, we proceed with string manipulation.
-
-	// Step 2: Insert the string
-	result := mainString + insertValue
-
-	// Step 3: Order the resulting string if the flag was set
-	if isOrdered {
-		result = sortString(result)
+	// Apply insert if specified
+	if insertStr != "" {
+		mainStr = mainStr + insertStr
 	}
 
-	fmt.Println(result)
+	// Apply order if specified
+	if order {
+		mainStr = sortString(mainStr)
+	}
+
+	// Print the result
+	for _, char := range mainStr {
+		z01.PrintRune(char)
+	}
+	z01.PrintRune('\n')
+}
+
+func sortString(s string) string {
+	runes := []rune(s)
+	for i := 0; i < len(runes); i++ {
+		for j := i + 1; j < len(runes); j++ {
+			if runes[i] > runes[j] {
+				runes[i], runes[j] = runes[j], runes[i]
+			}
+		}
+	}
+	return string(runes)
+}
+
+func printHelp() {
+	helpText := []string{
+		"--insert",
+		"  -i",
+		"\t This flag inserts the string into the string passed as argument.",
+		"--order",
+		"  -o",
+		"\t This flag will behave like a boolean, if it is called it will order the argument.",
+	}
+
+	for _, line := range helpText {
+		for _, char := range line {
+			z01.PrintRune(char)
+		}
+		z01.PrintRune('\n')
+	}
+}
+
+// Custom hasPrefix function to replace strings.HasPrefix
+func hasPrefix(s, prefix string) bool {
+	if len(s) < len(prefix) {
+		return false
+	}
+	for i := 0; i < len(prefix); i++ {
+		if s[i] != prefix[i] {
+			return false
+		}
+	}
+	return true
+}
+
+// Custom function to extract value after = sign
+func extractValue(s string) string {
+	for i := 0; i < len(s); i++ {
+		if s[i] == '=' {
+			return s[i+1:]
+		}
+	}
+	return ""
 }
