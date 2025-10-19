@@ -1,11 +1,15 @@
-package main
+package piscine
 
-import (
-	"fmt"
-	"piscine"
-)
+func AppendRange(min, max int) []int {
+	if min >= max {
+		return nil
+	}
 
-func main() {
-	fmt.Println(piscine.AppendRange(5, 10))
-	fmt.Println(piscine.AppendRange(10, 5))
+	var result []int
+
+	for i := min; i < max; i++ {
+		result = append(result, i)
+	}
+
+	return result
 }
