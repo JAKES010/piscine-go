@@ -2,74 +2,62 @@ package piscine
 
 import "github.com/01-edu/z01"
 
-func isBaseValid(base string) bool {
-	baseLen := len(base)
-
-	if baseLen < 2 {
+func isValidBase(base string) bool {
+	if len(base) < 2 {
 		return false
 	}
 
-	chars := make(map[rune]bool)
+	seen := make(map[rune]bool)
 	for _, char := range base {
 		if char == '+' || char == '-' {
 			return false
 		}
-		if chars[char] {
+
+		if seen[char] {
 			return false
 		}
-		chars[char] = true
+		seen[char] = true
 	}
-
 	return true
 }
 
 func PrintNbrBase(nbr int, base string) {
-	if !isBaseValid(base) {
+	if !isValidBase(base) {
 		z01.PrintRune('N')
 		z01.PrintRune('V')
 		return
 	}
 
 	baseLen := len(base)
+	baseRunes := []rune(base)
 
 	if nbr == 0 {
-		z01.PrintRune(rune(base[0]))
+		z01.PrintRune(baseRunes[0])
 		return
 	}
 
-	var digits []rune
-	n := int64(nbr)
-
-	if n < 0 {
+	isNegative := false
+	if nbr < 0 {
+		isNegative = true
 		z01.PrintRune('-')
+	}
+
+	var result []rune
+
+	n := nbr
+	if !isNegative {
 		n = -n
 	}
 
-	for n > 0 {
-		remainder := n % int64(baseLen)
-		digits = append(digits, rune(base[remainder]))
-		n /= int64(baseLen)
+	for n != 0 {
+		digitValue := -(n % baseLen)
+
+		result = append(result, baseRunes[digitValue])
+
+		n /= baseLen
 	}
 
-	for i := len(digits) - 1; i >= 0; i-- {
-		z01.PrintRune(digits[i])
+	for i := len(result) - 1; i >= 0; i-- {
+		z01.PrintRune(result[i])
 	}
-}
-
-func Join(strs []string, sep string) string {
-	if len(strs) == 0 {
-		return ""
-	}
-
-	result := ""
-
-	for i, s := range strs {
-		result += s
-
-		if i < len(strs)-1 {
-			result += sep
-		}
-	}
-
-	return result
 }
