@@ -2,25 +2,37 @@ package piscine
 
 func Split(s, sep string) []string {
 	var result []string
+	start := 0
 	sepLen := len(sep)
 	sLen := len(s)
-	startIndex := 0
 
-	if sepLen == 0 || sLen == 0 {
+	if sLen == 0 {
+		return []string{""}
+	}
+
+	if sepLen == 0 {
 		return []string{s}
 	}
 
-	for i := 0; i <= sLen-sepLen; i++ {
-		if s[i:i+sepLen] == sep {
-			result = append(result, s[startIndex:i])
+	for i := 0; i <= sLen-sepLen; {
+		isSeparator := true
+		for k := 0; k < sepLen; k++ {
+			if s[i+k] != sep[k] {
+				isSeparator = false
+				break
+			}
+		}
 
-			startIndex = i + sepLen
-
-			i = startIndex - 1
+		if isSeparator {
+			result = append(result, s[start:i])
+			start = i + sepLen
+			i = start
+		} else {
+			i++
 		}
 	}
 
-	result = append(result, s[startIndex:])
+	result = append(result, s[start:])
 
 	return result
 }
