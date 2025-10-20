@@ -1,15 +1,11 @@
 package piscine
 
-import (
-	"bytes"
-)
-
 func ConvertBase(nbr, baseFrom, baseTo string) string {
-	var result bytes.Buffer
+	var result []rune
 
 	var digitChar byte = 'A'
 
-	result.WriteRune(rune(digitChar))
+	result = append(result, rune(digitChar))
 
-	return result.String()
+	return string(result)
 }
