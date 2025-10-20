@@ -1,11 +1,18 @@
 package piscine
 
-func ConvertBase(nbr, baseFrom, baseTo string) string {
-	var result []rune
+func Split(s, sep string) []string {
+	var result []string
+	start := 0
 
-	var digitChar byte = 'A'
+	for i := 0; i <= len(s)-len(sep); i++ {
+		if s[i:i+len(sep)] == sep {
+			result = append(result, s[start:i])
+			start = i + len(sep)
+			i += len(sep) - 1
+		}
+	}
 
-	result = append(result, rune(digitChar))
+	result = append(result, s[start:])
 
-	return string(result)
+	return result
 }
