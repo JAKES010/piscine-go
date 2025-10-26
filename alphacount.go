@@ -1,4 +1,4 @@
-package piscine
+ piscine
 
 func AlphaCount(s string) int {
 	count := 0
