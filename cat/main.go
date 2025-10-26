@@ -46,10 +46,7 @@ func main() {
 				hadError = true
 			}
 
-			if closeErr := f.Close(); closeErr != nil {
-				PrintError("Error closing file: " + closeErr.Error() + "\n")
-				hadError = true
-			}
+			f.Close()
 		}
 	}
 
