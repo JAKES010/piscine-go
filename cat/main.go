@@ -3,46 +3,44 @@ package main
 import (
 	"io"
 	"os"
+
+	"github.com/01-edu/z01"
 )
 
-func printError(msg string) {
-	os.Stderr.Write([]byte(msg))
+func main() {
+	if len(os.Args) < 2 {
+		copyStdinToStdout()
+		return
+	}
+	for _, fileName := range os.Args[1:] {
+		f, err := os.Open(fileName)
+		if err != nil {
+			printError("ERROR: open " + fileName + ": no such file or directory\n")
+			os.Exit(1)
+		}
+		io.Copy(os.Stdout, f)
+		f.Close()
+	}
 }
 
-func main() {
-	args := os.Args[1:]
-
-	if len(args) == 0 {
-		_, err := io.Copy(os.Stdout, os.Stdin)
+func copyStdinToStdout() {
+	buf := make([]byte, 4096)
+	for {
+		n, err := os.Stdin.Read(buf)
+		if n > 0 {
+			os.Stdout.Write(buf[:n])
+		}
 		if err != nil {
-			printError("Error reading from standard input: " + err.Error() + "\n")
-			return
-		}
-	} else {
-		hasError := false
-
-		for _, filename := range args {
-			file, err := os.Open(filename)
-			if err != nil {
-				printError("ERROR: open " + filename + ": " + err.Error() + "\n")
-				hasError = true
-				continue
+			if err == io.EOF {
+				break
 			}
-
-			_, err = io.Copy(os.Stdout, file)
-			if err != nil {
-				printError("Error reading file content: " + filename + " " + err.Error() + "\n")
-				hasError = true
-			}
-
-			if closeErr := file.Close(); closeErr != nil {
-				printError("Error closing file: " + filename + " " + closeErr.Error() + "\n")
-				hasError = true
-			}
+			break
 		}
+	}
+}
 
-		if hasError {
-			return
-		}
+func printError(s string) {
+	for _, r := range s {
+		z01.PrintRune(r)
 	}
 }
