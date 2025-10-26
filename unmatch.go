@@ -7,8 +7,8 @@ func Unmatch(a []int) int {
 		count[num]++
 	}
 
-	for num, cnt := range count {
-		if cnt%2 != 0 {
+	for _, num := range a {
+		if count[num]%2 != 0 {
 			return num
 		}
 	}
