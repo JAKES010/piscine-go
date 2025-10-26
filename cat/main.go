@@ -33,20 +33,25 @@ func main() {
 		}
 	} else {
 		for _, filename := range filenames {
-			f, err := os.Open(filename)
-			if err != nil {
-				PrintError("ERROR: " + err.Error() + "\n")
-				hadError = true
-				continue
-			}
+			// Use an anonymous function (closure) to scope the defer f.Close()
+			if err := func() error {
+				f, err := os.Open(filename)
+				if err != nil {
+					PrintError("ERROR: " + err.Error() + "\n")
+					return err
+				}
 
-			err = Cat(f, os.Stdout)
-			if err != nil {
-				PrintError("Error copying file content: " + err.Error() + "\n")
+				// Defer now runs when this anonymous function returns
+				defer f.Close()
+
+				if err := Cat(f, os.Stdout); err != nil {
+					PrintError("Error copying file content: " + err.Error() + "\n")
+					return err
+				}
+				return nil
+			}(); err != nil {
 				hadError = true
 			}
-
-			f.Close()
 		}
 	}
 
