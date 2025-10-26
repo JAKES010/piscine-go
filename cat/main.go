@@ -7,40 +7,53 @@ import (
 	"github.com/01-edu/z01"
 )
 
-func main() {
-	if len(os.Args) < 2 {
-		copyStdinToStdout()
-		return
-	}
-	for _, fileName := range os.Args[1:] {
-		f, err := os.Open(fileName)
-		if err != nil {
-			printError("ERROR: open " + fileName + ": no such file or directory\n")
-			os.Exit(1)
-		}
-		io.Copy(os.Stdout, f)
-		f.Close()
-	}
-}
-
-func copyStdinToStdout() {
-	buf := make([]byte, 4096)
-	for {
-		n, err := os.Stdin.Read(buf)
-		if n > 0 {
-			os.Stdout.Write(buf[:n])
-		}
-		if err != nil {
-			if err == io.EOF {
-				break
-			}
-			break
-		}
-	}
-}
-
-func printError(s string) {
+func PrintStr(s string) {
 	for _, r := range s {
 		z01.PrintRune(r)
+	}
+}
+
+func PrintError(s string) {
+	os.Stderr.Write([]byte(s))
+}
+
+func Cat(r io.Reader, w io.Writer) error {
+	_, err := io.Copy(w, r)
+	return err
+}
+
+func main() {
+	filenames := os.Args[1:]
+	hadError := false
+
+	if len(filenames) == 0 {
+		if err := Cat(os.Stdin, os.Stdout); err != nil && err != io.EOF {
+			PrintError("Error reading from stdin: " + err.Error() + "\n")
+			hadError = true
+		}
+	} else {
+		for _, filename := range filenames {
+			f, err := os.Open(filename)
+			if err != nil {
+				PrintError("ERROR: " + err.Error() + "\n")
+				hadError = true
+				continue
+			}
+
+			err = Cat(f, os.Stdout)
+			if err != nil {
+				PrintError("Error copying file content: " + err.Error() + "\n")
+				hadError = true
+			}
+
+			if closeErr := f.Close(); closeErr != nil {
+				PrintError("Error closing file: " + closeErr.Error() + "\n")
+				hadError = true
+			}
+		}
+	}
+
+	if hadError {
+		os.Exit(1)
 	}
 }
