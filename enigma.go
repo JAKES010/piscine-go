@@ -1,13 +1,13 @@
 package piscine
 
-func StringToIntSlice(str string) []int {
-	if str == "" {
-		return nil
-	}
+func Enigma(a ***int, b *int, c *******int, d ****int) {
+	tempA := ***a
+	tempB := *b
+	tempC := *******c
+	tempD := ****d
 
-	var result []int
-	for _, char := range str {
-		result = append(result, int(char))
-	}
-	return result
+	***a = tempB
+	*b = tempD
+	*******c = tempA
+	****d = tempC
 }
